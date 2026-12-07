@@ -1,7 +1,7 @@
 //! Types for EPP contact info request
 
-use chrono::{DateTime, Utc};
 use instant_xml::{FromXml, ToXml};
+use jiff::Timestamp;
 
 use super::{ContactAuthInfo, Fax, PostalInfo, Status, Voice, XMLNS};
 use crate::common::{NoExtension, EPP_XMLNS};
@@ -73,16 +73,16 @@ pub struct InfoData {
     pub creator_id: String,
     /// The creation date
     #[xml(rename = "crDate")]
-    pub created_at: DateTime<Utc>,
+    pub created_at: Timestamp,
     /// The epp user who last updated the contact
     #[xml(rename = "upID")]
     pub updater_id: Option<String>,
     /// The last update date
     #[xml(rename = "upDate")]
-    pub updated_at: Option<DateTime<Utc>>,
+    pub updated_at: Option<Timestamp>,
     /// The contact transfer date
     #[xml(rename = "trDate")]
-    pub transferred_at: Option<DateTime<Utc>>,
+    pub transferred_at: Option<Timestamp>,
     /// The contact auth info
     #[xml(rename = "authInfo")]
     pub auth_info: Option<ContactAuthInfo<'static>>,
@@ -90,7 +90,8 @@ pub struct InfoData {
 
 #[cfg(test)]
 mod tests {
-    use chrono::{TimeZone, Utc};
+    use jiff::civil::datetime;
+    use jiff::tz::Offset;
 
     use super::ContactInfo;
     use crate::contact::{InfoType, Status};
@@ -142,12 +143,16 @@ mod tests {
         assert_eq!(result.creator_id, "SYSTEM");
         assert_eq!(
             result.created_at,
-            Utc.with_ymd_and_hms(2021, 7, 23, 13, 9, 9).unwrap(),
+            Offset::UTC
+                .to_timestamp(datetime(2021, 7, 23, 13, 9, 9, 0))
+                .unwrap(),
         );
         assert_eq!(*(result.updater_id.as_ref().unwrap()), "SYSTEM");
         assert_eq!(
             result.updated_at,
-            Utc.with_ymd_and_hms(2021, 7, 23, 13, 9, 9).single()
+            Offset::UTC
+                .to_timestamp(datetime(2021, 7, 23, 13, 9, 9, 0))
+                .ok()
         );
         assert_eq!(auth_info.password, "eppdev-387323");
         assert_eq!(object.tr_ids.client_tr_id.unwrap(), CLTRID);
@@ -181,7 +186,9 @@ mod tests {
         assert_eq!(result.creator_id, "SYSTEM");
         assert_eq!(
             result.created_at,
-            Utc.with_ymd_and_hms(2021, 7, 23, 13, 9, 9).unwrap(),
+            Offset::UTC
+                .to_timestamp(datetime(2021, 7, 23, 13, 9, 9, 0))
+                .unwrap(),
         );
         assert_eq!(result.updater_id, None);
         assert_eq!(result.updated_at, None);

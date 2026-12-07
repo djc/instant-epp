@@ -3,8 +3,8 @@
 use std::net::IpAddr;
 use std::str::FromStr;
 
-use chrono::{DateTime, Utc};
 use instant_xml::{FromXml, ToXml};
+use jiff::Timestamp;
 
 use super::{HostAddr, Status, XMLNS};
 use crate::common::{NoExtension, EPP_XMLNS};
@@ -68,16 +68,16 @@ pub struct InfoData {
     pub creator_id: String,
     /// The host creation date
     #[xml(rename = "crDate")]
-    pub created_at: DateTime<Utc>,
+    pub created_at: Timestamp,
     /// The epp user that last updated the host
     #[xml(rename = "upID")]
     pub updater_id: Option<String>,
     /// The host last update date
     #[xml(rename = "upDate")]
-    pub updated_at: Option<DateTime<Utc>>,
+    pub updated_at: Option<Timestamp>,
     /// The host transfer date
     #[xml(rename = "trDate")]
-    pub transferred_at: Option<DateTime<Utc>>,
+    pub transferred_at: Option<Timestamp>,
 }
 
 fn deserialize_host_addrs(
@@ -116,7 +116,8 @@ pub struct HostInfoResponse {
 
 #[cfg(test)]
 mod tests {
-    use chrono::{TimeZone, Utc};
+    use jiff::civil::datetime;
+    use jiff::tz::Offset;
 
     use super::{HostInfo, IpAddr};
     use crate::host::Status;
@@ -148,12 +149,16 @@ mod tests {
         assert_eq!(result.creator_id, "creator");
         assert_eq!(
             result.created_at,
-            Utc.with_ymd_and_hms(2021, 7, 26, 5, 28, 55).unwrap()
+            Offset::UTC
+                .to_timestamp(datetime(2021, 7, 26, 5, 28, 55, 0))
+                .unwrap()
         );
         assert_eq!(*(result.updater_id.as_ref().unwrap()), "creator");
         assert_eq!(
             result.updated_at,
-            Utc.with_ymd_and_hms(2021, 7, 26, 5, 28, 55).single()
+            Offset::UTC
+                .to_timestamp(datetime(2021, 7, 26, 5, 28, 55, 0))
+                .ok()
         );
         assert_eq!(object.tr_ids.client_tr_id.unwrap(), CLTRID);
         assert_eq!(object.tr_ids.server_tr_id, SVTRID);

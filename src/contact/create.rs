@@ -1,7 +1,7 @@
 //! Types for EPP contact create request
 
-use chrono::{DateTime, Utc};
 use instant_xml::{FromXml, ToXml};
+use jiff::Timestamp;
 
 use super::{ContactAuthInfo, Fax, PostalInfo, Voice, XMLNS};
 use crate::common::{NoExtension, EPP_XMLNS};
@@ -78,12 +78,13 @@ pub struct CreateData {
     pub id: String,
     #[xml(rename = "crDate")]
     /// The contact creation date
-    pub created_at: DateTime<Utc>,
+    pub created_at: Timestamp,
 }
 
 #[cfg(test)]
 mod tests {
-    use chrono::{TimeZone, Utc};
+    use jiff::civil::datetime;
+    use jiff::tz::Offset;
 
     use super::{ContactCreate, Fax, PostalInfo, Voice};
     use crate::contact::{Address, InfoType};
@@ -148,7 +149,9 @@ mod tests {
         assert_eq!(results.id, "eppdev-contact-4");
         assert_eq!(
             results.created_at,
-            Utc.with_ymd_and_hms(2021, 7, 25, 16, 5, 32).unwrap(),
+            Offset::UTC
+                .to_timestamp(datetime(2021, 7, 25, 16, 5, 32, 0))
+                .unwrap(),
         );
         assert_eq!(object.tr_ids.client_tr_id.unwrap(), CLTRID);
         assert_eq!(object.tr_ids.server_tr_id, SVTRID);

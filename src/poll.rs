@@ -86,7 +86,8 @@ mod tests {
     use crate::response::ResultCode;
     use crate::tests::{assert_serialized, response_from_file, CLTRID, SUCCESS_MSG, SVTRID};
 
-    use chrono::{TimeZone, Utc};
+    use jiff::civil::datetime;
+    use jiff::tz::Offset;
     use std::net::IpAddr;
 
     #[test]
@@ -133,7 +134,9 @@ mod tests {
         assert_eq!(msg.id, "12345".to_string());
         assert_eq!(
             msg.date,
-            Utc.with_ymd_and_hms(2021, 7, 23, 19, 12, 43).single()
+            Offset::UTC
+                .to_timestamp(datetime(2021, 7, 23, 19, 12, 43, 0))
+                .ok()
         );
         assert_eq!(msg.message.as_ref().unwrap().text, "Transfer requested.");
 
@@ -143,16 +146,22 @@ mod tests {
             assert_eq!(tr.requester_id, "eppdev");
             assert_eq!(
                 tr.requested_at,
-                Utc.with_ymd_and_hms(2021, 7, 23, 15, 31, 21).unwrap()
+                Offset::UTC
+                    .to_timestamp(datetime(2021, 7, 23, 15, 31, 21, 0))
+                    .unwrap()
             );
             assert_eq!(tr.ack_id, "ClientY");
             assert_eq!(
                 tr.ack_by,
-                Utc.with_ymd_and_hms(2021, 7, 28, 15, 31, 21).unwrap()
+                Offset::UTC
+                    .to_timestamp(datetime(2021, 7, 28, 15, 31, 21, 0))
+                    .unwrap()
             );
             assert_eq!(
                 tr.expiring_at,
-                Utc.with_ymd_and_hms(2022, 7, 2, 14, 53, 19).single()
+                Offset::UTC
+                    .to_timestamp(datetime(2022, 7, 2, 14, 53, 19, 0))
+                    .ok()
             );
         } else {
             panic!("Wrong type");
@@ -180,7 +189,9 @@ mod tests {
         assert_eq!(msg.id, "12345".to_string());
         assert_eq!(
             msg.date,
-            Utc.with_ymd_and_hms(2022, 1, 2, 11, 30, 45).single()
+            Offset::UTC
+                .to_timestamp(datetime(2022, 1, 2, 11, 30, 45, 0))
+                .ok()
         );
         assert_eq!(msg.message.as_ref().unwrap().text, "Unused objects policy");
 
@@ -197,12 +208,16 @@ mod tests {
             assert_eq!(host.creator_id, "user");
             assert_eq!(
                 host.created_at,
-                Utc.with_ymd_and_hms(2021, 12, 1, 22, 40, 48).unwrap()
+                Offset::UTC
+                    .to_timestamp(datetime(2021, 12, 1, 22, 40, 48, 0))
+                    .unwrap()
             );
             assert_eq!(host.updater_id, Some("user".into()));
             assert_eq!(
                 host.updated_at,
-                Utc.with_ymd_and_hms(2021, 12, 1, 22, 40, 48).single()
+                Offset::UTC
+                    .to_timestamp(datetime(2021, 12, 1, 22, 40, 48, 0))
+                    .ok()
             );
         } else {
             panic!("Wrong type");
@@ -231,7 +246,9 @@ mod tests {
         assert_eq!(msg.id, "12346".to_string());
         assert_eq!(
             msg.date,
-            Utc.with_ymd_and_hms(2000, 6, 8, 22, 10, 0).single()
+            Offset::UTC
+                .to_timestamp(datetime(2000, 6, 8, 22, 10, 0, 0))
+                .ok()
         );
         assert_eq!(msg.message.as_ref().unwrap().text, "Credit balance low.");
 

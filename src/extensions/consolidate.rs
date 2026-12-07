@@ -4,8 +4,8 @@
 
 use std::fmt;
 
-use chrono::FixedOffset;
 use instant_xml::ToXml;
+use jiff::tz::Offset;
 
 use crate::common::NoExtension;
 use crate::domain::update::DomainUpdate;
@@ -31,13 +31,13 @@ impl Extension for UpdateWithNameStore<'_> {
 pub struct GMonthDay {
     pub month: u8,
     pub day: u8,
-    pub timezone: Option<FixedOffset>,
+    pub timezone: Option<Offset>,
 }
 
 // Taken from https://github.com/lumeohq/xsd-parser-rs/blob/main/xsd-types/src/types/gmonthday.rs
 /// Represents a gMonthDay type <https://www.w3.org/TR/xmlschema-2/#gMonthDay>
 impl GMonthDay {
-    pub fn new(month: u8, day: u8, timezone: Option<FixedOffset>) -> Result<Self, String> {
+    pub fn new(month: u8, day: u8, timezone: Option<Offset>) -> Result<Self, String> {
         if !(1..=12).contains(&month) {
             return Err("Month value within GMonthDay should lie between 1 and 12".to_string());
         }
@@ -62,7 +62,18 @@ impl GMonthDay {
 impl fmt::Display for GMonthDay {
     fn fmt(&self, f: &mut fmt::Formatter) -> fmt::Result {
         match self.timezone {
-            Some(tz) => write!(f, "--{:02}-{:02}{}", self.month, self.day, tz),
+            Some(tz) => {
+                let sign = if tz.is_negative() { '-' } else { '+' };
+                let minutes = tz.seconds().unsigned_abs() / 60;
+                write!(
+                    f,
+                    "--{:02}-{:02}{sign}{:02}:{:02}",
+                    self.month,
+                    self.day,
+                    minutes / 60,
+                    minutes % 60
+                )
+            }
             None => write!(f, "--{:02}-{:02}", self.month, self.day),
         }
     }
@@ -105,10 +116,24 @@ pub struct Update {
 
 #[cfg(test)]
 mod tests {
+    use jiff::tz::Offset;
+
     use super::{GMonthDay, Update};
     use crate::domain::update::{DomainChangeInfo, DomainUpdate};
     use crate::extensions::consolidate::UpdateWithNameStore;
     use crate::tests::assert_serialized;
+
+    #[test]
+    fn gmonthday_timezone() {
+        let exp = GMonthDay::new(
+            5,
+            31,
+            Some(Offset::from_seconds(-(5 * 3600 + 30 * 60)).unwrap()),
+        );
+        assert_eq!(exp.unwrap().to_string(), "--05-31-05:30");
+        let exp = GMonthDay::new(5, 31, Some(Offset::UTC));
+        assert_eq!(exp.unwrap().to_string(), "--05-31+00:00");
+    }
 
     #[test]
     fn command() {

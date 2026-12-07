@@ -1,7 +1,7 @@
 //! Types for EPP domain create request
 
-use chrono::{DateTime, Utc};
 use instant_xml::{FromXml, ToXml};
+use jiff::Timestamp;
 
 use super::{DomainAuthInfo, DomainContact, HostInfo, NameServers, Period, XMLNS};
 use crate::common::{NoExtension, EPP_XMLNS};
@@ -77,17 +77,18 @@ pub struct CreateData {
     pub name: String,
     /// The creation date
     #[xml(rename = "crDate")]
-    pub created_at: DateTime<Utc>,
+    pub created_at: Timestamp,
     /// The expiry date
     #[xml(rename = "exDate")]
-    pub expiring_at: Option<DateTime<Utc>>,
+    pub expiring_at: Option<Timestamp>,
 }
 
 #[cfg(test)]
 mod tests {
     use std::net::IpAddr;
 
-    use chrono::{TimeZone, Utc};
+    use jiff::civil::datetime;
+    use jiff::tz::Offset;
 
     use super::{DomainContact, DomainCreate, Period};
     use crate::domain::{HostAttr, HostInfo, HostObj, PeriodLength};
@@ -214,11 +215,15 @@ mod tests {
         assert_eq!(result.name, "eppdev-2.com");
         assert_eq!(
             result.created_at,
-            Utc.with_ymd_and_hms(2021, 7, 25, 18, 11, 35).unwrap()
+            Offset::UTC
+                .to_timestamp(datetime(2021, 7, 25, 18, 11, 35, 0))
+                .unwrap()
         );
         assert_eq!(
             *result.expiring_at.as_ref().unwrap(),
-            Utc.with_ymd_and_hms(2022, 7, 25, 18, 11, 34).unwrap()
+            Offset::UTC
+                .to_timestamp(datetime(2022, 7, 25, 18, 11, 34, 0))
+                .unwrap()
         );
         assert_eq!(object.tr_ids.client_tr_id.unwrap(), CLTRID);
         assert_eq!(object.tr_ids.server_tr_id, SVTRID);

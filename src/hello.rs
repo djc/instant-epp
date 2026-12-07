@@ -1,7 +1,7 @@
 use std::fmt::Debug;
 
-use chrono::{DateTime, Utc};
 use instant_xml::{Deserializer, FromXml, ToXml};
+use jiff::Timestamp;
 
 use crate::common::{ServiceExtension, EPP_XMLNS};
 
@@ -316,7 +316,7 @@ pub struct Greeting {
     pub service_id: String,
     /// The date from the EPP server
     #[xml(rename = "svDate")]
-    pub service_date: DateTime<Utc>,
+    pub service_date: Timestamp,
     /// Data under the `<svcMenu>` element
     pub svc_menu: ServiceMenu,
     /// Data under the `<dcp>` element
@@ -325,7 +325,8 @@ pub struct Greeting {
 
 #[cfg(test)]
 mod tests {
-    use chrono::{TimeZone, Utc};
+    use jiff::civil::datetime;
+    use jiff::tz::Offset;
 
     use super::{ExpiryType, Greeting, Hello, Relative};
     use crate::tests::get_xml;
@@ -347,7 +348,9 @@ mod tests {
         assert_eq!(object.service_id, "ISPAPI EPP Server");
         assert_eq!(
             object.service_date,
-            Utc.with_ymd_and_hms(2021, 7, 25, 14, 51, 17).unwrap()
+            Offset::UTC
+                .to_timestamp(datetime(2021, 7, 25, 14, 51, 17, 0))
+                .unwrap()
         );
         assert_eq!(object.svc_menu.version, "1.0");
         assert_eq!(object.svc_menu.langs.first().unwrap(), "en");
@@ -368,7 +371,9 @@ mod tests {
         assert_eq!(object.service_id, "ISPAPI EPP Server");
         assert_eq!(
             object.service_date,
-            Utc.with_ymd_and_hms(2021, 7, 25, 14, 51, 17).unwrap()
+            Offset::UTC
+                .to_timestamp(datetime(2021, 7, 25, 14, 51, 17, 0))
+                .unwrap()
         );
         assert_eq!(object.svc_menu.version, "1.0");
         assert_eq!(object.svc_menu.langs.first().unwrap(), "en");
@@ -390,7 +395,9 @@ mod tests {
         assert_eq!(object.service_id, "ISPAPI EPP Server");
         assert_eq!(
             object.service_date,
-            Utc.with_ymd_and_hms(2021, 7, 25, 14, 51, 17).unwrap()
+            Offset::UTC
+                .to_timestamp(datetime(2021, 7, 25, 14, 51, 17, 0))
+                .unwrap()
         );
         assert_eq!(object.svc_menu.version, "1.0");
         assert_eq!(object.svc_menu.langs.first().unwrap(), "en");

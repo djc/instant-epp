@@ -2,8 +2,8 @@
 
 use std::fmt::Debug;
 
-use chrono::{DateTime, Utc};
 use instant_xml::{Accumulate, AnyAttribute, AnyElement, FromXml, Kind};
+use jiff::Timestamp;
 
 use crate::common::EPP_XMLNS;
 
@@ -312,7 +312,7 @@ pub struct MessageQueue {
     pub id: String,
     /// The message date
     #[xml(rename = "qDate")]
-    pub date: Option<DateTime<Utc>>,
+    pub date: Option<Timestamp>,
     /// The message text
     #[xml(rename = "msg")]
     pub message: Option<Message>,

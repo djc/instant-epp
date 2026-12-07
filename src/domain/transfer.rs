@@ -1,7 +1,7 @@
 //! Types for EPP domain transfer request
 
-use chrono::{DateTime, Utc};
 use instant_xml::{FromXml, ToXml};
+use jiff::Timestamp;
 
 use super::{DomainAuthInfo, Period, XMLNS};
 use crate::common::{NoExtension, EPP_XMLNS};
@@ -107,21 +107,22 @@ pub struct TransferData {
     pub requester_id: String,
     /// The transfer rquest date
     #[xml(rename = "reDate")]
-    pub requested_at: DateTime<Utc>,
+    pub requested_at: Timestamp,
     /// The epp user who should acknowledge the transfer request
     #[xml(rename = "acID")]
     pub ack_id: String,
     /// THe date by which the acknowledgment should be made
     #[xml(rename = "acDate")]
-    pub ack_by: DateTime<Utc>,
+    pub ack_by: Timestamp,
     /// The domain expiry date
     #[xml(rename = "exDate")]
-    pub expiring_at: Option<DateTime<Utc>>,
+    pub expiring_at: Option<Timestamp>,
 }
 
 #[cfg(test)]
 mod tests {
-    use chrono::{TimeZone, Utc};
+    use jiff::civil::datetime;
+    use jiff::tz::Offset;
 
     use super::{DomainTransfer, Period};
     use crate::domain::PeriodLength;
@@ -181,16 +182,22 @@ mod tests {
         assert_eq!(result.requester_id, "eppdev");
         assert_eq!(
             result.requested_at,
-            Utc.with_ymd_and_hms(2021, 7, 23, 15, 31, 21).unwrap(),
+            Offset::UTC
+                .to_timestamp(datetime(2021, 7, 23, 15, 31, 21, 0))
+                .unwrap(),
         );
         assert_eq!(result.ack_id, "ClientY");
         assert_eq!(
             result.ack_by,
-            Utc.with_ymd_and_hms(2021, 7, 28, 15, 31, 21).unwrap()
+            Offset::UTC
+                .to_timestamp(datetime(2021, 7, 28, 15, 31, 21, 0))
+                .unwrap()
         );
         assert_eq!(
             result.expiring_at,
-            Utc.with_ymd_and_hms(2022, 7, 2, 14, 53, 19).single(),
+            Offset::UTC
+                .to_timestamp(datetime(2022, 7, 2, 14, 53, 19, 0))
+                .ok(),
         );
         assert_eq!(*object.tr_ids.client_tr_id.as_ref().unwrap(), CLTRID);
         assert_eq!(object.tr_ids.server_tr_id, SVTRID);
@@ -239,16 +246,22 @@ mod tests {
         assert_eq!(result.requester_id, "eppdev");
         assert_eq!(
             result.requested_at,
-            Utc.with_ymd_and_hms(2021, 7, 23, 15, 31, 21).unwrap()
+            Offset::UTC
+                .to_timestamp(datetime(2021, 7, 23, 15, 31, 21, 0))
+                .unwrap()
         );
         assert_eq!(result.ack_id, "ClientY");
         assert_eq!(
             result.ack_by,
-            Utc.with_ymd_and_hms(2021, 7, 28, 15, 31, 21).unwrap()
+            Offset::UTC
+                .to_timestamp(datetime(2021, 7, 28, 15, 31, 21, 0))
+                .unwrap()
         );
         assert_eq!(
             result.expiring_at,
-            Utc.with_ymd_and_hms(2022, 7, 2, 14, 53, 19).single()
+            Offset::UTC
+                .to_timestamp(datetime(2022, 7, 2, 14, 53, 19, 0))
+                .ok()
         );
         assert_eq!(object.tr_ids.client_tr_id.unwrap(), CLTRID);
         assert_eq!(object.tr_ids.server_tr_id, SVTRID);
