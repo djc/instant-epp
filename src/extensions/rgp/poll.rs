@@ -1,7 +1,7 @@
 //! <https://www.verisign.com/assets/epp-sdk/verisign_epp-extension_rgp-poll_v00.html>
 
-use chrono::{DateTime, Utc};
 use instant_xml::FromXml;
+use jiff::Timestamp;
 
 use super::RgpStatus;
 
@@ -11,8 +11,8 @@ use super::RgpStatus;
 pub struct RgpPollData {
     pub name: String,
     pub rgp_status: RgpStatus,
-    pub req_date: DateTime<Utc>,
-    pub report_due_date: DateTime<Utc>,
+    pub req_date: Timestamp,
+    pub report_due_date: Timestamp,
 }
 
 pub(super) const XMLNS: &str = "http://www.verisign.com/epp/rgp-poll-1.0";

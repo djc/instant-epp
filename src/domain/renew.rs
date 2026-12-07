@@ -1,7 +1,8 @@
 //! Types for EPP domain renew request
 
-use chrono::{DateTime, NaiveDate, Utc};
 use instant_xml::{FromXml, ToXml};
+use jiff::civil::Date;
+use jiff::Timestamp;
 
 use super::{Period, XMLNS};
 use crate::common::{NoExtension, EPP_XMLNS};
@@ -15,7 +16,7 @@ impl Command for DomainRenew<'_> {
 }
 
 impl<'a> DomainRenew<'a> {
-    pub fn new(name: &'a str, current_expiry_date: NaiveDate, period: Period) -> Self {
+    pub fn new(name: &'a str, current_expiry_date: Date, period: Period) -> Self {
         Self {
             domain: DomainRenewRequestData {
                 name,
@@ -36,7 +37,7 @@ pub struct DomainRenewRequestData<'a> {
     name: &'a str,
     /// The current expiry date of the domain in 'Y-m-d' format
     #[xml(rename = "curExpDate")]
-    current_expiry_date: NaiveDate,
+    current_expiry_date: Date,
     /// The period of renewal
     period: Period,
 }
@@ -60,7 +61,7 @@ pub struct RenewData {
     pub name: String,
     /// The new expiry date after renewal
     #[xml(rename = "exDate")]
-    pub expiring_at: Option<DateTime<Utc>>,
+    pub expiring_at: Option<Timestamp>,
 }
 
 #[cfg(test)]
@@ -70,11 +71,12 @@ mod tests {
     use crate::response::ResultCode;
     use crate::tests::{assert_serialized, response_from_file, CLTRID, SUCCESS_MSG, SVTRID};
 
-    use chrono::{NaiveDate, TimeZone, Utc};
+    use jiff::civil::{date, datetime};
+    use jiff::tz::Offset;
 
     #[test]
     fn command() {
-        let exp_date = NaiveDate::from_ymd_opt(2022, 7, 23).unwrap();
+        let exp_date = date(2022, 7, 23);
         let object = DomainRenew::new(
             "eppdev.com",
             exp_date,
@@ -94,7 +96,9 @@ mod tests {
         assert_eq!(result.name, "eppdev-1.com");
         assert_eq!(
             *result.expiring_at.as_ref().unwrap(),
-            Utc.with_ymd_and_hms(2024, 7, 23, 15, 31, 20).unwrap()
+            Offset::UTC
+                .to_timestamp(datetime(2024, 7, 23, 15, 31, 20, 0))
+                .unwrap()
         );
         assert_eq!(object.tr_ids.client_tr_id.unwrap(), CLTRID);
         assert_eq!(object.tr_ids.server_tr_id, SVTRID);

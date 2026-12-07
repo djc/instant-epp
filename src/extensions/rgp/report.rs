@@ -1,7 +1,7 @@
 //! Types for EPP RGP restore report
 
-use chrono::{DateTime, SecondsFormat, Utc};
 use instant_xml::ToXml;
+use jiff::Timestamp;
 
 use crate::common::NoExtension;
 use crate::domain::update::DomainUpdate;
@@ -16,8 +16,8 @@ impl<'a> RgpRestoreReport<'a> {
     pub fn new(
         pre_data: &'a str,
         post_data: &'a str,
-        deleted_at: DateTime<Utc>,
-        restored_at: DateTime<Utc>,
+        deleted_at: Timestamp,
+        restored_at: Timestamp,
         restore_reason: &'a str,
         statements: &'a [&'a str],
         other: &'a str,
@@ -27,8 +27,8 @@ impl<'a> RgpRestoreReport<'a> {
             report: RgpRestoreReportSectionData {
                 pre_data,
                 post_data,
-                deleted_at: deleted_at.to_rfc3339_opts(SecondsFormat::AutoSi, true),
-                restored_at: restored_at.to_rfc3339_opts(SecondsFormat::AutoSi, true),
+                deleted_at: deleted_at.to_string(),
+                restored_at: restored_at.to_string(),
                 restore_reason,
                 statements,
                 other,
@@ -90,7 +90,7 @@ pub struct RgpRestoreReport<'a> {
 mod tests {
     use std::str::FromStr;
 
-    use chrono::DateTime;
+    use jiff::Timestamp;
 
     use super::{RgpRestoreReport, Update};
     use crate::domain::update::{DomainChangeInfo, DomainUpdate};
@@ -102,8 +102,8 @@ mod tests {
             "Pre-delete registration data goes here. Both XML and free text are allowed.";
         let post_data =
             "Post-restore registration data goes here. Both XML and free text are allowed.";
-        let deleted_at = DateTime::from_str("2021-07-10T22:00:00.0Z").unwrap();
-        let restored_at = DateTime::from_str("2021-07-20T22:00:00.0Z").unwrap();
+        let deleted_at = Timestamp::from_str("2021-07-10T22:00:00.0Z").unwrap();
+        let restored_at = Timestamp::from_str("2021-07-20T22:00:00.0Z").unwrap();
         let restore_reason = "Registrant error.";
         let statements = &[
             "This registrar has not restored the Registered Name in order to assume the rights to use or sell the Registered Name for itself or for any third party.",

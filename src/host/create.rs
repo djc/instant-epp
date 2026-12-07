@@ -2,8 +2,8 @@
 
 use std::net::IpAddr;
 
-use chrono::{DateTime, Utc};
 use instant_xml::{FromXml, ToXml};
+use jiff::Timestamp;
 
 use super::{serialize_host_addrs_option, XMLNS};
 use crate::common::{NoExtension, EPP_XMLNS};
@@ -55,12 +55,13 @@ pub struct CreateData {
     pub name: String,
     /// The host creation date
     #[xml(rename = "crDate")]
-    pub created_at: DateTime<Utc>,
+    pub created_at: Timestamp,
 }
 
 #[cfg(test)]
 mod tests {
-    use chrono::{TimeZone, Utc};
+    use jiff::civil::datetime;
+    use jiff::tz::Offset;
 
     use super::{HostCreate, IpAddr};
     use crate::response::ResultCode;
@@ -87,7 +88,9 @@ mod tests {
         assert_eq!(result.name, "host2.eppdev-1.com");
         assert_eq!(
             result.created_at,
-            Utc.with_ymd_and_hms(2021, 7, 26, 5, 28, 55).unwrap()
+            Offset::UTC
+                .to_timestamp(datetime(2021, 7, 26, 5, 28, 55, 0))
+                .unwrap()
         );
         assert_eq!(object.tr_ids.client_tr_id.unwrap(), CLTRID);
         assert_eq!(object.tr_ids.server_tr_id, SVTRID);
