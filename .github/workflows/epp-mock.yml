@@ -1,0 +1,34 @@
+name: EPP mock
+
+# Optional end-to-end tests against the riftcell/epp-mock image
+# (https://github.com/riftcell/epp-test): TLS, framing, login and poll
+# against a live EPP server. Not required for merging.
+
+on:
+  push:
+    branches: ['main']
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  epp-mock:
+    runs-on: ubuntu-latest
+    continue-on-error: true
+    env:
+      # TODO: pin to the first epp-mock release with the panData paTRID namespace fix.
+      EPP_MOCK_IMAGE: riftcell/epp-mock:latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: dtolnay/rust-toolchain@stable
+      - name: Start the EPP mock
+        run: |
+          docker run -d --name epp-mock -p 7700:7700 \
+            -v "$PWD/tests/resources/epp-mock/seed.yaml:/seed.yaml:ro" \
+            -e EPP_MOCK_SEED=/seed.yaml "$EPP_MOCK_IMAGE"
+          timeout 30 bash -c 'until (echo > /dev/tcp/127.0.0.1/7700) 2>/dev/null; do sleep 1; done'
+      - run: cargo test --test epp_mock
+        env:
+          EPP_MOCK_ADDR: 127.0.0.1:7700
+      - name: Mock logs
+        if: always()
+        run: docker logs epp-mock

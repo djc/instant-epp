@@ -1,0 +1,10 @@
+# Seed for tests/epp_mock.rs: two RFC 5731 section 3.3 pending action results for reg-a.
+messages:
+  - clID: reg-a
+    qDate: 2026-01-15T10:00:00Z
+    msg: Pending action completed successfully.
+    panData: {name: approved.example, result: true, date: 2026-01-15T10:00:00Z}
+  - clID: reg-a
+    qDate: 2026-01-15T10:00:00Z
+    msg: Pending action denied.
+    panData: {name: denied.example, result: false, date: 2026-01-15T10:00:00Z}
