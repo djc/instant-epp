@@ -3,6 +3,7 @@ use instant_xml::{FromXml, ToXml};
 
 use crate::common::{NoExtension, EPP_XMLNS};
 use crate::domain;
+use crate::domain::pending::PendingActionData;
 use crate::domain::transfer::TransferData;
 use crate::extensions::low_balance::LowBalance;
 use crate::extensions::rgp::poll::RgpPollData;
@@ -71,6 +72,8 @@ pub enum PollData {
     DomainTransfer(TransferData),
     /// Data under the `<domain:infData>` tag
     DomainInfo(domain::InfoData),
+    /// Data under the `<domain:panData>` tag
+    DomainPendingAction(PendingActionData),
     /// Data under the `<host:infData>` tag
     HostInfo(host::InfoData),
     /// Data under the `<lowbalance>` tag
