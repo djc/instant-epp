@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<epp xmlns="urn:ietf:params:xml:ns:epp-1.0">
+    <response>
+        <result code="1301">
+            <msg>Command completed successfully; ack to dequeue</msg>
+        </result>
+        <msgQ count="1" id="12346">
+            <qDate>2021-07-23T19:15:00.0Z</qDate>
+            <msg>Pending action denied.</msg>
+        </msgQ>
+        <resData>
+            <domain:panData xmlns:domain="urn:ietf:params:xml:ns:domain-1.0">
+                <domain:name paResult="false">example.net</domain:name>
+                <domain:paTRID>
+                    <svTRID>54321-XYZ</svTRID>
+                </domain:paTRID>
+                <domain:paDate>2021-07-23T19:12:43.0Z</domain:paDate>
+            </domain:panData>
+        </resData>
+        <trID>
+            <clTRID>cltrid:1626454866</clTRID>
+            <svTRID>RO-6879-1627224678242975</svTRID>
+        </trID>
+    </response>
+</epp>

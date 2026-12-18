@@ -25,6 +25,9 @@ pub use delete::DomainDelete;
 pub mod info;
 pub use info::{DomainInfo, InfoData};
 
+pub mod pending;
+pub use pending::PendingActionData;
+
 pub mod renew;
 pub use renew::DomainRenew;
 
