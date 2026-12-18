@@ -231,6 +231,7 @@ mod rustls_connector {
     use tokio::net::lookup_host;
     use tokio::net::TcpStream;
     use tokio_rustls::client::TlsStream;
+    use tokio_rustls::rustls::crypto::CryptoProvider;
     use tokio_rustls::rustls::pki_types::InvalidDnsNameError;
     use tokio_rustls::rustls::pki_types::{CertificateDer, PrivateKeyDer, ServerName};
     use tokio_rustls::rustls::ClientConfig;
@@ -325,7 +326,9 @@ mod rustls_connector {
                 identity,
             } = self;
 
-            let builder = ClientConfig::builder().with_platform_verifier()?;
+            let builder = ClientConfig::builder_with_provider(crypto_provider())
+                .with_safe_default_protocol_versions()?
+                .with_platform_verifier()?;
             let config = match identity {
                 Some((certs, key)) => builder.with_client_auth_cert(certs, key)?,
                 None => builder.with_no_client_auth(),
@@ -337,5 +340,26 @@ mod rustls_connector {
                 server,
             })
         }
+    }
+
+    /// The process-wide default provider if one is installed, else the one selected by our features
+    ///
+    /// This matches what the deprecated `ClientConfig::builder()` did.
+    fn crypto_provider() -> Arc<CryptoProvider> {
+        if let Some(provider) = CryptoProvider::get_default() {
+            return provider.clone();
+        }
+
+        #[cfg(feature = "rustls-aws-lc-rs")]
+        let provider = tokio_rustls::rustls::crypto::aws_lc_rs::default_provider();
+        #[cfg(all(feature = "rustls-ring", not(feature = "rustls-aws-lc-rs")))]
+        #[expect(
+            deprecated,
+            reason = "no non-deprecated ring provider exists; it is deprecated only for lacking \
+                      post-quantum key exchange, which choosing `rustls-ring` opts into"
+        )]
+        let provider = tokio_rustls::rustls::crypto::ring::default_provider();
+
+        Arc::new(provider)
     }
 }
