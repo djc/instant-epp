@@ -6,7 +6,7 @@
 //!
 //! ```sh
 //! docker run --rm -p 7700:7700 -v ./tests/resources/epp-mock/seed.yaml:/seed.yaml:ro \
-//!     -e EPP_MOCK_SEED=/seed.yaml riftcell/epp-mock:latest
+//!     -e EPP_MOCK_SEED=/seed.yaml riftcell/epp-mock:v1.5.0
 //! EPP_MOCK_ADDR=127.0.0.1:7700 cargo test --test epp_mock
 //! ```
 //!
