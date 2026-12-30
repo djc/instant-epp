@@ -8,10 +8,8 @@ description = "EPP client library for async Rust"
 repository = "https://github.com/instant-labs/instant-epp"
 
 [features]
-default = ["rustls-aws-lc-rs"]
-rustls-aws-lc-rs = ["dep:tokio-rustls", "tokio-rustls/aws-lc-rs", "dep:rustls-platform-verifier", "__rustls"]
-rustls-ring = ["dep:tokio-rustls", "tokio-rustls/ring", "dep:rustls-platform-verifier", "__rustls"]
-__rustls = []
+default = ["rustls"]
+rustls = ["dep:tokio-rustls", "dep:rustls-platform-verifier"]
 
 [dependencies]
 async-trait = "0.1.52"
@@ -27,6 +25,7 @@ tracing = "0.1.29"
 [dev-dependencies]
 regex = "1.5"
 tokio = { version = "1.0", features = ["macros", "rt-multi-thread"] }
+tokio-rustls = { version = "0.26", default-features = false, features = ["aws-lc-rs"] }
 tokio-test = "0.4"
 tracing-subscriber = "0.3.3"
 similar-asserts = "2.0.0"

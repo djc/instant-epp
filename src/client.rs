@@ -1,6 +1,10 @@
+#[cfg(feature = "rustls")]
+use std::sync::Arc;
 use std::time::Duration;
 
-#[cfg(feature = "__rustls")]
+#[cfg(feature = "rustls")]
+use tokio_rustls::rustls::crypto::CryptoProvider;
+#[cfg(feature = "rustls")]
 use tokio_rustls::rustls::pki_types::{CertificateDer, PrivateKeyDer};
 use tracing::{debug, error};
 
@@ -24,7 +28,9 @@ use crate::xml;
 /// # use std::collections::HashMap;
 /// # use std::net::ToSocketAddrs;
 /// # use std::time::Duration;
+/// # use std::sync::Arc;
 /// #
+/// use tokio_rustls::rustls::crypto::aws_lc_rs::default_provider;
 /// use instant_epp::EppClient;
 /// use instant_epp::domain::DomainCheck;
 /// use instant_epp::common::NoExtension;
@@ -34,7 +40,7 @@ use crate::xml;
 /// # async fn main() {
 /// // Create an instance of EppClient
 /// let timeout = Duration::from_secs(5);
-/// let mut client = match EppClient::connect("registry_name".to_string(), ("example.com".to_owned(), 7000), None, timeout).await {
+/// let mut client = match EppClient::connect("registry_name".to_string(), ("example.com".to_owned(), 7000), None, timeout, Arc::new(default_provider())).await {
 ///     Ok(client) => client,
 ///     Err(e) => panic!("Failed to create EppClient: {}",  e)
 /// };
@@ -68,7 +74,7 @@ pub struct EppClient<C: Connector> {
     connection: EppConnection<C>,
 }
 
-#[cfg(feature = "__rustls")]
+#[cfg(feature = "rustls")]
 impl EppClient<RustlsConnector> {
     /// Connect to the specified `addr` and `hostname` over TLS
     ///
@@ -84,6 +90,7 @@ impl EppClient<RustlsConnector> {
         server: (String, u16),
         identity: Option<(Vec<CertificateDer<'static>>, PrivateKeyDer<'static>)>,
         timeout: Duration,
+        provider: Arc<CryptoProvider>,
     ) -> Result<Self, Error> {
         let builder =
             RustlsConnector::builder(server).map_err(|err| Error::Other(Box::new(err)))?;
@@ -92,7 +99,9 @@ impl EppClient<RustlsConnector> {
             None => builder,
         };
 
-        let connector = builder.build().map_err(|err| Error::Other(Box::new(err)))?;
+        let connector = builder
+            .build(provider)
+            .map_err(|err| Error::Other(Box::new(err)))?;
         Self::new(connector, registry, timeout).await
     }
 }
@@ -217,10 +226,10 @@ impl<C, E> Clone for RequestData<'_, '_, C, E> {
 // Manual impl because this does not depend on whether `C` and `E` are `Copy`
 impl<C, E> Copy for RequestData<'_, '_, C, E> {}
 
-#[cfg(feature = "__rustls")]
+#[cfg(feature = "rustls")]
 pub use rustls_connector::RustlsConnector;
 
-#[cfg(feature = "__rustls")]
+#[cfg(feature = "rustls")]
 mod rustls_connector {
     use std::io;
     use std::sync::Arc;
@@ -231,6 +240,7 @@ mod rustls_connector {
     use tokio::net::lookup_host;
     use tokio::net::TcpStream;
     use tokio_rustls::client::TlsStream;
+    use tokio_rustls::rustls::crypto::CryptoProvider;
     use tokio_rustls::rustls::pki_types::InvalidDnsNameError;
     use tokio_rustls::rustls::pki_types::{CertificateDer, PrivateKeyDer, ServerName};
     use tokio_rustls::rustls::ClientConfig;
@@ -318,14 +328,19 @@ mod rustls_connector {
         }
 
         /// Build a new [`ClientConfig`]
-        pub fn build(self) -> Result<RustlsConnector, tokio_rustls::rustls::Error> {
+        pub fn build(
+            self,
+            provider: Arc<CryptoProvider>,
+        ) -> Result<RustlsConnector, tokio_rustls::rustls::Error> {
             let Self {
                 server,
                 server_name,
                 identity,
             } = self;
 
-            let builder = ClientConfig::builder().with_platform_verifier()?;
+            let builder = ClientConfig::builder_with_provider(provider)
+                .with_safe_default_protocol_versions()?
+                .with_platform_verifier()?;
             let config = match identity {
                 Some((certs, key)) => builder.with_client_auth_cert(certs, key)?,
                 None => builder.with_no_client_auth(),
