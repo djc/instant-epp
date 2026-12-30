@@ -236,7 +236,7 @@ pub struct Stated;
 
 /// Type corresponding to possible `<retention>` type values
 #[derive(Debug, Eq, FromXml, PartialEq)]
-#[xml(forward, rename = "retention", ns(EPP_XMLNS))]
+#[xml(forward)]
 pub enum RetentionType {
     /// Data for the `<business>` tag
     Business(Business),
