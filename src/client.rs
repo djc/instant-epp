@@ -57,7 +57,7 @@ use crate::xml;
 ///     .unwrap()
 ///     .list
 ///     .iter()
-///     .for_each(|chk| println!("Domain: {}, Available: {}", chk.inner.id, chk.inner.available));
+///     .for_each(|chk| println!("Domain: {}, Available: {}", chk.name.value, chk.name.available));
 /// # }
 /// #
 /// # #[cfg(not(feature = "rustls"))]
@@ -67,8 +67,8 @@ use crate::xml;
 /// The output would look like this:
 ///
 /// ```text
-/// Domain: eppdev.com, Available: 1
-/// Domain: eppdev.net, Available: 1
+/// Domain: eppdev.com, Available: true
+/// Domain: eppdev.net, Available: true
 /// ```
 pub struct EppClient<C: Connector> {
     connection: EppConnection<C>,
