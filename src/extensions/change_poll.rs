@@ -111,7 +111,7 @@ pub enum OperationKind<'a> {
 /// Internal Enumerated list of operations, with extensibility via "custom"
 // See todo on `Operation` struct for reason why this is internal only.
 #[derive(Debug, Copy, Clone, FromXml)]
-#[xml(scalar, rename_all = "camelCase", ns(XMLNS))]
+#[xml(scalar, rename_all = "camelCase")]
 enum OperationType {
     Create,
     Delete,
